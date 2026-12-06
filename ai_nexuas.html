@@ -1,0 +1,1258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+  <title>AI Nexus</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101014;
+      --panel: #18181f;
+      --panel2: #20202a;
+      --border: #30303b;
+      --text: #f4f4f7;
+      --muted: #9999a8;
+      --accent: #8b7cff;
+      --accent-hover: #a397ff;
+      --danger: #ff7777;
+      --success: #75d6a0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 22px 16px;
+      background: #15151b;
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 15px;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8879ff, #5747cf);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -.5px;
+    }
+
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .side-button, .new-chat {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      background: var(--panel);
+      text-align: left;
+      transition: .2s;
+    }
+
+    .side-button:hover, .new-chat:hover {
+      background: var(--panel2);
+      border-color: #555568;
+    }
+
+    .new-chat {
+      border-color: transparent;
+      background: var(--accent);
+      color: white;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .new-chat:hover {
+      background: var(--accent-hover);
+    }
+
+    .side-label {
+      margin: 8px 5px 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .history {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 9px 10px;
+      overflow: hidden;
+      border-radius: 9px;
+      color: #c7c7d2;
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .history-item:hover {
+      background: var(--panel2);
+    }
+
+    .sidebar-bottom {
+      display: grid;
+      gap: 9px;
+      margin-top: auto;
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #777;
+    }
+
+    .dot.good { background: var(--success); }
+    .dot.bad { background: var(--danger); }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      min-height: 68px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .model-area {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    select, input, textarea {
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    select {
+      max-width: 290px;
+      padding: 9px 12px;
+    }
+
+    .messages {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 22px;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 35px 25px 25px;
+    }
+
+    .welcome {
+      margin: auto;
+      max-width: 580px;
+      padding: 45px 15px;
+      text-align: center;
+    }
+
+    .welcome-symbol {
+      display: grid;
+      place-items: center;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 20px;
+      border: 1px solid #49405f;
+      border-radius: 22px;
+      background: #252039;
+      font-size: 30px;
+    }
+
+    .welcome h1 {
+      margin: 0 0 12px;
+      font-size: clamp(27px, 5vw, 38px);
+      letter-spacing: -1.5px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .message {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+      animation: appear .2s ease;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--panel2);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .message.user .avatar {
+      background: #39305e;
+    }
+
+    .message-content {
+      min-width: 0;
+      max-width: 100%;
+      padding-top: 4px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .message-role {
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--muted);
+    }
+
+    .message-text p {
+      margin: 0 0 12px;
+    }
+
+    .message-text pre {
+      overflow-x: auto;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b0b10;
+    }
+
+    .message-text code {
+      font-family: Consolas, monospace;
+      font-size: .9em;
+    }
+
+    .message-text :not(pre) > code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--panel2);
+    }
+
+    .composer-wrap {
+      position: sticky;
+      bottom: 0;
+      padding: 15px 20px 18px;
+      background: linear-gradient(transparent, var(--bg) 20%);
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 10px;
+      border: 1px solid #41414f;
+      border-radius: 17px;
+      background: var(--panel);
+      box-shadow: 0 8px 35px #0003;
+    }
+
+    .composer textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 180px;
+      padding: 12px 9px;
+      resize: vertical;
+      border: 0;
+      background: transparent;
+      line-height: 1.5;
+    }
+
+    .composer textarea:focus {
+      border: 0;
+    }
+
+    .send-button {
+      width: 43px;
+      height: 43px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .send-button:hover {
+      background: var(--accent-hover);
+    }
+
+    .send-button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    .disclaimer {
+      margin: 9px auto 0;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: #0009;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 490px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--panel);
+      box-shadow: 0 20px 70px #0008;
+    }
+
+    .modal h2 {
+      margin: 0 0 7px;
+      font-size: 20px;
+    }
+
+    .modal-description {
+      margin: 0 0 19px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin: 15px 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 11px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .primary, .secondary, .danger-button {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: white;
+      background: var(--panel2);
+    }
+
+    .primary {
+      border-color: transparent;
+      background: var(--accent);
+    }
+
+    .danger-button {
+      color: var(--danger);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(390px, calc(100vw - 40px));
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #252530;
+      color: var(--text);
+      font-size: 13px;
+      box-shadow: 0 8px 30px #0007;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .topbar {
+        padding: 12px 14px;
+      }
+
+      .topbar-title {
+        display: none;
+      }
+
+      .model-area {
+        width: 100%;
+      }
+
+      .model-area select {
+        flex: 1;
+        max-width: none;
+      }
+
+      .messages {
+        padding: 25px 15px;
+      }
+
+      .composer-wrap {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">N</div>
+        <div>
+          <div class="brand-name">AI Nexus</div>
+          <div class="brand-subtitle">Your AI workspace</div>
+        </div>
+      </div>
+
+      <button class="new-chat" id="newChat">＋ New conversation</button>
+
+      <div class="side-label">Workspace</div>
+      <button class="side-button" id="settingsButton">⚙ Provider settings</button>
+      <button class="side-button" id="exportButton">⇩ Export conversation</button>
+      <button class="side-button" id="clearButton">⌫ Clear history</button>
+
+      <div class="side-label">Recent conversations</div>
+      <div class="history" id="history"></div>
+
+      <div class="sidebar-bottom">
+        <div class="connection">
+          <span class="dot" id="statusDot"></span>
+          <span id="connectionStatus">API key not configured</span>
+        </div>
+        <div class="brand-subtitle">AI Nexus · OpenRouter edition</div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="topbar-title">AI Nexus</div>
+        <div class="model-area">
+          <select id="modelSelect" aria-label="Select AI model">
+            <option value="openrouter/free">OpenRouter Free Router</option>
+          </select>
+          <button class="secondary" id="topSettings">⚙</button>
+        </div>
+      </header>
+
+      <section class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-symbol">✦</div>
+          <h1>Welcome to AI Nexus</h1>
+          <p>
+            One workspace. Multiple AI models. Connect through OpenRouter
+            and explore the available free models.
+          </p>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea
+            id="prompt"
+            placeholder="Message AI Nexus..."
+            rows="1"
+            aria-label="Message"
+          ></textarea>
+          <button class="send-button" id="sendButton" type="submit">↑</button>
+        </form>
+        <div class="disclaimer">
+          AI responses can contain mistakes. Verify important information.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <section class="modal">
+      <h2>Provider settings</h2>
+      <p class="modal-description">
+        Connect AI Nexus to OpenRouter. Your API key stays in browser
+        memory and is not saved in local storage.
+      </p>
+
+      <div class="field">
+        <label for="apiKey">OpenRouter API key</label>
+        <input
+          id="apiKey"
+          type="password"
+          placeholder="sk-or-v1-..."
+          autocomplete="off"
+        >
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="freeOnly" checked>
+        Show free models only
+      </label>
+
+      <div class="field">
+        <label for="modelSearch">Find a model</label>
+        <input
+          id="modelSearch"
+          type="search"
+          placeholder="Search Qwen, DeepSeek, Llama..."
+        >
+      </div>
+
+      <div class="field">
+        <label for="settingsModel">Available models</label>
+        <select id="settingsModel">
+          <option value="openrouter/free">OpenRouter Free Router</option>
+        </select>
+      </div>
+
+      <p class="modal-description" id="modelStatus">
+        Enter an API key and load the model catalogue.
+      </p>
+
+      <div class="modal-actions">
+        <button class="secondary" id="closeSettings">Cancel</button>
+        <button class="secondary" id="loadModels">Load models</button>
+        <button class="primary" id="saveSettings">Save settings</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const API_BASE = "https://openrouter.ai/api/v1";
+    const FREE_ROUTER = "openrouter/free";
+
+    const $ = (id) => document.getElementById(id);
+
+    let apiKey = "";
+    let models = [];
+    let activeModel = FREE_ROUTER;
+    let isGenerating = false;
+    let abortController = null;
+
+    let conversations = loadConversations();
+    let activeConversationId = null;
+    let messages = [];
+
+    function loadConversations() {
+      try {
+        return JSON.parse(localStorage.getItem("nexus_conversations")) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveConversations() {
+      localStorage.setItem(
+        "nexus_conversations",
+        JSON.stringify(conversations)
+      );
+    }
+
+    function toast(message) {
+      const element = $("toast");
+      element.textContent = message;
+      element.classList.remove("hidden");
+
+      clearTimeout(toast.timeout);
+      toast.timeout = setTimeout(() => {
+        element.classList.add("hidden");
+      }, 4200);
+    }
+
+    function setStatus(message, state = "") {
+      $("connectionStatus").textContent = message;
+      $("statusDot").className = "dot " + state;
+    }
+
+    function setModelOptions(target, list, selected) {
+      target.replaceChildren();
+
+      const router = document.createElement("option");
+      router.value = FREE_ROUTER;
+      router.textContent = "OpenRouter Free Router · AUTO";
+      target.appendChild(router);
+
+      for (const model of list) {
+        const option = document.createElement("option");
+        option.value = model.id;
+        option.textContent =
+          model.name + (model.id.endsWith(":free") ? " · FREE" : "");
+        target.appendChild(option);
+      }
+
+      target.value = selected || FREE_ROUTER;
+
+      if (target.value !== selected && selected !== FREE_ROUTER) {
+        target.value = FREE_ROUTER;
+      }
+    }
+
+    function isFreeModel(model) {
+      if (!model || !model.id) return false;
+
+      if (model.id.endsWith(":free")) return true;
+
+      const promptPrice = Number(model.pricing?.prompt);
+      const completionPrice = Number(model.pricing?.completion);
+
+      return Number.isFinite(promptPrice) &&
+        Number.isFinite(completionPrice) &&
+        promptPrice === 0 &&
+        completionPrice === 0;
+    }
+
+    async function loadModelCatalogue() {
+      const key = $("apiKey").value.trim() || apiKey;
+
+      if (!key) {
+        toast("Enter an OpenRouter API key first.");
+        return;
+      }
+
+      $("modelStatus").textContent = "Loading model catalogue...";
+
+      try {
+        const response = await fetch(API_BASE + "/models", {
+          headers: {
+            "Authorization": "Bearer " + key
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error?.message || "Could not load models (" +
+            response.status + ")."
+          );
+        }
+
+        models = (data.data || [])
+          .filter(model => model && model.id)
+          .filter(model => !model.id.includes(":extended"));
+
+        renderModelCatalogue();
+
+        $("modelStatus").textContent =
+          "OpenRouter reachable · " + models.length +
+          " models found.";
+
+        setStatus("OpenRouter reachable", "good");
+        toast("Model catalogue loaded.");
+      } catch (error) {
+        $("modelStatus").textContent =
+          "Catalogue unavailable: " + error.message +
+          ". You can still test OpenRouter Free Router.";
+
+        models = [];
+        renderModelCatalogue();
+        setStatus("Catalogue unavailable", "bad");
+        toast(error.message);
+      }
+    }
+
+    function renderModelCatalogue() {
+      const freeOnly = $("freeOnly").checked;
+      const search = $("modelSearch").value.trim().toLowerCase();
+
+      const filtered = models.filter(model => {
+        if (freeOnly && !isFreeModel(model)) return false;
+
+        const text = (
+          model.name + " " + model.id
+        ).toLowerCase();
+
+        return text.includes(search);
+      });
+
+      const selected = activeModel;
+
+      setModelOptions($("settingsModel"), filtered, selected);
+      setModelOptions($("modelSelect"), filtered, selected);
+
+      if (filtered.length === 0 && search) {
+        $("modelStatus").textContent =
+          "No matching models found. Try another search.";
+      }
+    }
+
+    function openSettings() {
+      $("settingsModal").classList.add("open");
+      $("apiKey").value = apiKey;
+      $("freeOnly").checked = true;
+      $("modelSearch").value = "";
+      renderModelCatalogue();
+    }
+
+    function closeSettings() {
+      $("settingsModal").classList.remove("open");
+    }
+
+    $("settingsButton").addEventListener("click", openSettings);
+    $("topSettings").addEventListener("click", openSettings);
+    $("closeSettings").addEventListener("click", closeSettings);
+    $("loadModels").addEventListener("click", loadModelCatalogue);
+
+    $("freeOnly").addEventListener("change", renderModelCatalogue);
+    $("modelSearch").addEventListener("input", renderModelCatalogue);
+
+    $("settingsModel").addEventListener("change", event => {
+      activeModel = event.target.value;
+      $("modelSelect").value = activeModel;
+    });
+
+    $("modelSelect").addEventListener("change", event => {
+      activeModel = event.target.value;
+      $("settingsModel").value = activeModel;
+    });
+
+    $("saveSettings").addEventListener("click", () => {
+      const newKey = $("apiKey").value.trim();
+
+      if (newKey) {
+        apiKey = newKey;
+        setStatus("API key entered", "");
+      } else if (!apiKey) {
+        toast("Please enter your API key.");
+        return;
+      }
+
+      activeModel = $("settingsModel").value || FREE_ROUTER;
+      $("modelSelect").value = activeModel;
+      closeSettings();
+      toast("Settings saved for this browser session.");
+    });
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function renderMarkdown(text) {
+      let safe = escapeHTML(text);
+
+      safe = safe.replace(
+        /```([\w-]*)\n?([\s\S]*?)```/g,
+        (_, language, code) =>
+          "<pre><code>" + code.trim() + "</code></pre>"
+      );
+
+      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+      safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\*(.*?)\*/g, "<em>$1</em>");
+      safe = safe.replace(/^### (.*)$/gm, "<h3>$1</h3>");
+      safe = safe.replace(/^## (.*)$/gm, "<h2>$1</h2>");
+      safe = safe.replace(/^# (.*)$/gm, "<h1>$1</h1>");
+      safe = safe.replace(/\n/g, "<br>");
+
+      return safe;
+    }
+
+    function renderMessage(role, content) {
+      $("welcome").classList.add("hidden");
+
+      const wrapper = document.createElement("article");
+      wrapper.className = "message " + role;
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "Y" : "N";
+
+      const contentWrapper = document.createElement("div");
+      contentWrapper.className = "message-content";
+
+      const roleLabel = document.createElement("div");
+      roleLabel.className = "message-role";
+      roleLabel.textContent = role === "user" ? "You" : "AI Nexus";
+
+      const text = document.createElement("div");
+      text.className = "message-text";
+      text.innerHTML = renderMarkdown(content);
+
+      contentWrapper.append(roleLabel, text);
+      wrapper.append(avatar, contentWrapper);
+      $("messages").appendChild(wrapper);
+
+      return text;
+    }
+
+    function updateHistory() {
+      $("history").replaceChildren();
+
+      conversations.slice().reverse().forEach(conversation => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.textContent = conversation.title || "New conversation";
+        item.title = item.textContent;
+
+        item.addEventListener("click", () => {
+          openConversation(conversation.id);
+        });
+
+        $("history").appendChild(item);
+      });
+    }
+
+    function createConversation() {
+      const conversation = {
+        id: crypto.randomUUID(),
+        title: "New conversation",
+        messages: [],
+        updated: Date.now()
+      };
+
+      conversations.push(conversation);
+      activeConversationId = conversation.id;
+      messages = [];
+
+      saveConversations();
+      updateHistory();
+      renderConversation();
+    }
+
+    function getActiveConversation() {
+      return conversations.find(
+        conversation => conversation.id === activeConversationId
+      );
+    }
+
+    function openConversation(id) {
+      const conversation = conversations.find(item => item.id === id);
+      if (!conversation) return;
+
+      activeConversationId = id;
+      messages = [...conversation.messages];
+      renderConversation();
+    }
+
+    function renderConversation() {
+      $("messages").replaceChildren();
+
+      if (!messages.length) {
+        $("messages").appendChild($("welcome"));
+        $("welcome").classList.remove("hidden");
+        return;
+      }
+
+      $("welcome").classList.add("hidden");
+
+      for (const message of messages) {
+        renderMessage(message.role, message.content);
+      }
+
+      scrollToBottom();
+    }
+
+    function persistMessage() {
+      const conversation = getActiveConversation();
+      if (!conversation) return;
+
+      conversation.messages = messages;
+      conversation.updated = Date.now();
+
+      const firstUserMessage = messages.find(
+        message => message.role === "user"
+      );
+
+      if (firstUserMessage && conversation.title === "New conversation") {
+        conversation.title = firstUserMessage.content.slice(0, 42);
+      }
+
+      saveConversations();
+      updateHistory();
+    }
+
+    function scrollToBottom() {
+      window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+
+    function extractContent(message) {
+      const content = message?.content;
+
+      if (typeof content === "string") return content;
+
+      if (Array.isArray(content)) {
+        return content.map(part => {
+          if (typeof part === "string") return part;
+          return part?.text || "";
+        }).join("");
+      }
+
+      return "";
+    }
+
+    async function sendMessage(prompt) {
+      if (!apiKey) {
+        openSettings();
+        toast("Connect OpenRouter before sending a message.");
+        return;
+      }
+
+      if (isGenerating) return;
+
+      if (!activeConversationId) {
+        createConversation();
+      }
+
+      isGenerating = true;
+      $("sendButton").disabled = true;
+      $("sendButton").textContent = "…";
+
+      messages.push({ role: "user", content: prompt });
+      renderMessage("user", prompt);
+      persistMessage();
+
+      const assistantElement = renderMessage("assistant", "Thinking...");
+      let assistantText = "";
+
+      abortController = new AbortController();
+
+      const requestMessages = messages.map(message => ({
+        role: message.role,
+        content: message.content
+      }));
+
+      try {
+        const response = await fetch(
+          API_BASE + "/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + apiKey,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: activeModel,
+              messages: requestMessages,
+              stream: true,
+              temperature: 0.7
+            }),
+            signal: abortController.signal
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          const errorMessage =
+            errorData.error?.message ||
+            "Request failed with status " + response.status;
+
+          throw new Error(errorMessage);
+        }
+
+        if (!response.body) {
+          throw new Error("Streaming is not supported by this response.");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        assistantElement.textContent = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+
+            if (!trimmed.startsWith("data:")) continue;
+
+            const data = trimmed.slice(5).trim();
+
+            if (data === "[DONE]") continue;
+
+            try {
+              const parsed = JSON.parse(data);
+              const delta = parsed.choices?.[0]?.delta;
+              const content = extractContent(delta);
+
+              if (content) {
+                assistantText += content;
+                assistantElement.innerHTML =
+                  renderMarkdown(assistantText);
+                scrollToBottom();
+              }
+            } catch {
+              // Ignore incomplete or non-JSON stream records.
+            }
+          }
+        }
+
+        if (!assistantText) {
+          assistantText = "The model returned no text response.";
+          assistantElement.textContent = assistantText;
+        }
+
+        messages.push({
+          role: "assistant",
+          content: assistantText
+        });
+
+        persistMessage();
+        setStatus("OpenRouter connected", "good");
+
+      } catch (error) {
+        if (error.name === "AbortError") {
+          assistantText += "\n\n[Generation stopped]";
+        } else {
+          assistantText = "Error: " + error.message;
+          assistantElement.textContent = assistantText;
+          toast(error.message);
+        }
+
+        if (error.name === "AbortError") {
+          assistantElement.textContent = assistantText;
+        }
+
+        if (error.message.includes("401")) {
+          setStatus("Authentication failed", "bad");
+        } else if (error.message.includes("429")) {
+          setStatus("Rate limit reached", "bad");
+        } else {
+          setStatus("Request failed", "bad");
+        }
+
+        if (assistantText) {
+          messages.push({
+            role: "assistant",
+            content: assistantText
+          });
+          persistMessage();
+        }
+      } finally {
+        isGenerating = false;
+        $("sendButton").disabled = false;
+        $("sendButton").textContent = "↑";
+        abortController = null;
+        scrollToBottom();
+      }
+    }
+
+    $("chatForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const prompt = $("prompt").value.trim();
+      if (!prompt) return;
+
+      $("prompt").value = "";
+      sendMessage(prompt);
+    });
+
+    $("prompt").addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        $("chatForm").requestSubmit();
+      }
+    });
+
+    $("newChat").addEventListener("click", createConversation);
+
+    $("clearButton").addEventListener("click", () => {
+      if (!confirm("Delete all saved conversations from this browser?")) {
+        return;
+      }
+
+      conversations = [];
+      activeConversationId = null;
+      messages = [];
+
+      saveConversations();
+      updateHistory();
+      renderConversation();
+      toast("Conversation history cleared.");
+    });
+
+    $("exportButton").addEventListener("click", () => {
+      const conversation = getActiveConversation();
+
+      if (!conversation || !conversation.messages.length) {
+        toast("There is no conversation to export.");
+        return;
+      }
+
+      const blob = new Blob(
+        [JSON.stringify(conversation, null, 2)],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "ai-nexus-conversation.json";
+      link.click();
+
+      URL.revokeObjectURL(url);
+    });
+
+    updateHistory();
+
+    if (conversations.length) {
+      const latest = [...conversations].sort(
+        (a, b) => b.updated - a.updated
+      )[0];
+
+      openConversation(latest.id);
+    } else {
+      renderConversation();
+    }
+  </script>
+</body>
+</html>
